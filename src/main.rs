@@ -1,4 +1,4 @@
-use std::io::{self, Write};
+use std::io::{self, Write, stdin, stdout};
 
 struct Task {
     description: String,
@@ -66,7 +66,6 @@ fn main() {
                     }
                     None => println!("No task at index {}", index),
                 }
-
             }
             "ls" | "list" => {
                 if tasks.is_empty() {
@@ -77,7 +76,50 @@ fn main() {
                     println!("  {}. {} {}", i + 1, task.description, statuts);
                 }
             }
-            _ => println!("Unknown command: {}", cmd),
+            "remove" | "rm" => {
+                let Some(index_str) = args else {
+                    println!("Usage: remove <index>");
+                    continue;
+                };
+                let Ok(index) = index_str.parse::<usize>() else {
+                    println!("Invalid Index");
+                    continue;
+                };
+
+                let idx = index.saturating_sub(1);
+                if idx < tasks.len() {
+                    let removed = tasks.remove(idx);
+                    println!("Removed Task: {}: {}", index, removed.description);
+                } else {
+                    println!("No tasks at index {}", idx);
+                }
+            }
+            "edit" => {
+                let Some(index_str) = args else {
+                    println!("Usage: edit <index> ");
+                    continue;
+                };
+
+                let Ok(index) = index_str.parse::<usize>() else {
+                    println!("Invalid indedx");
+                    continue;
+                };
+                let idx = index.saturating_sub(1);
+                let mut new_task = String::new();
+                println!("Enter the new Task");
+                print!("> ");
+                stdout().flush().unwrap();
+                stdin().read_line(&mut new_task).unwrap();
+                let new_task_trim = new_task.trim();
+
+                if let Some(task) = tasks.get_mut(idx) {
+                    task.description = new_task_trim.to_string();
+                    println!("Task {} updated", index);
+                } else {
+                    println!("No tasks at indedx {}", index);
+                }
+            }
+            _ => println!("Unknown command: {} Use help", cmd),
         }
     }
 }
